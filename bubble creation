@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bubble Creation — Covering & Pearl Jewellery | Raw Material ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --silk-canvas: #FAF8FC;
+      --lavender-mist: #EFEAF7;
+      --pearl-champagne: #F4E6DA;
+      --orchid-plum: #8B628E;
+      --obsidian-ink: #201C24;
+      --orb-a: #EFEAF7;
+      --orb-b: #F4E6DA;
+      --orb-opacity: 0.72;
+      --glass-top: rgba(255, 255, 255, 0.74);
+      --glass-mid: rgba(250, 248, 252, 0.56);
+      --glass-bot: rgba(244, 230, 218, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --header-bg: rgba(250, 248, 252, 0.68);
+      --card-top: rgba(255, 255, 255, 0.82);
+      --card-mid: rgba(239, 234, 247, 0.52);
+      --card-bot: rgba(244, 230, 218, 0.48);
+      --card-border: rgba(255, 255, 255, 0.92);
+      --pill-bg: rgba(255, 255, 255, 0.68);
+      --pill-hover: rgba(255, 255, 255, 0.92);
+      --pill-border: rgba(255, 255, 255, 0.95);
+      --input-bg: rgba(255, 255, 255, 0.72);
+      --input-focus: rgba(255, 255, 255, 0.94);
+      --cart-bg: rgba(255, 255, 255, 0.14);
+      --cart-hover: rgba(255, 255, 255, 0.24);
+      --cart-border: rgba(255, 255, 255, 0.85);
+      --promo-grad: linear-gradient(90deg, rgba(239, 234, 247, 0.92), rgba(244, 230, 218, 0.92), rgba(239, 234, 247, 0.92));
+      --hero-raw-grad: linear-gradient(155deg, rgba(244, 230, 218, 0.72) 0%, rgba(255, 255, 255, 0.78) 55%, rgba(239, 234, 247, 0.65) 100%);
+    }
+
+    html[data-theme="night"] {
+      --silk-canvas: #110E16;
+      --lavender-mist: #241A30;
+      --pearl-champagne: #2B1F1B;
+      --orchid-plum: #B583B8;
+      --obsidian-ink: #F5F1FA;
+      --orb-a: #352147;
+      --orb-b: #3B281E;
+      --orb-opacity: 0.65;
+      --glass-top: rgba(31, 25, 41, 0.78);
+      --glass-mid: rgba(22, 18, 30, 0.68);
+      --glass-bot: rgba(42, 31, 34, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --header-bg: rgba(19, 15, 26, 0.76);
+      --card-top: rgba(38, 30, 50, 0.84);
+      --card-mid: rgba(26, 21, 36, 0.72);
+      --card-bot: rgba(45, 33, 35, 0.62);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --pill-bg: rgba(35, 28, 46, 0.74);
+      --pill-hover: rgba(49, 39, 64, 0.92);
+      --pill-border: rgba(255, 255, 255, 0.18);
+      --input-bg: rgba(20, 16, 28, 0.78);
+      --input-focus: rgba(29, 23, 40, 0.96);
+      --cart-bg: rgba(22, 18, 30, 0.28);
+      --cart-hover: rgba(36, 29, 48, 0.42);
+      --cart-border: rgba(255, 255, 255, 0.28);
+      --promo-grad: linear-gradient(90deg, rgba(43, 30, 58, 0.92), rgba(53, 38, 33, 0.92), rgba(43, 30, 58, 0.92));
+      --hero-raw-grad: linear-gradient(155deg, rgba(54, 39, 33, 0.76) 0%, rgba(28, 22, 38, 0.84) 55%, rgba(44, 30, 56, 0.72) 100%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--silk-canvas);
+      color: var(--obsidian-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .font-serif-brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .promo-strip {
+      background: var(--promo-grad);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .hero-raw-card {
+      background: var(--hero-raw-grad);
+    }
+
+    /* Ambient Liquid Crystal Backdrop Orbs */
+    .crystal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 14%, var(--lavender-mist) 0%, transparent 48%),
+        radial-gradient(circle at 86% 18%, var(--pearl-champagne) 0%, transparent 46%),
+        radial-gradient(circle at 74% 82%, var(--lavender-mist) 0%, transparent 52%),
+        radial-gradient(circle at 22% 86%, var(--pearl-champagne) 0%, transparent 48%),
+        var(--silk-canvas);
+    }
+
+    .orb-float {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      opacity: var(--orb-opacity);
+      animation: floatCrystal 16s ease-in-out infinite alternate;
+      transition: background-color 0.35s ease, opacity 0.35s ease;
+    }
+
+    .orb-a { background-color: var(--orb-a); }
+    .orb-b { background-color: var(--orb-b); }
+
+    @keyframes floatCrystal {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(24px, -20px, 0) scale(1.06); }
+    }
+
+    /* Liquid Crystal Surfaces */
+    .crystal-panel {
+      background: linear-gradient(145deg, var(--glass-top) 0%, var(--glass-mid) 55%, var(--glass-bot) 100%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 18px 42px -16px rgba(10, 8, 14, 0.24),
+        0 4px 14px -4px rgba(139, 98, 142, 0.12),
+        inset 0 1px 1px var(--glass-border);
+    }
+
+    .crystal-header {
+      background: var(--header-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px -15px rgba(10, 8, 14, 0.22);
+    }
+
+    /* 3D Crystal Card with Diagonal Sheen */
+    .crystal-card-3d {
+      position: relative;
+      background: linear-gradient(155deg, var(--card-top) 0%, var(--card-mid) 55%, var(--card-bot) 100%);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border: 1px solid var(--card-border);
+      box-shadow:
+        0 20px 38px -18px rgba(10, 8, 14, 0.28),
+        0 6px 16px -6px rgba(139, 98, 142, 0.14),
+        inset 0 1px 1px var(--card-border);
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .crystal-card-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.32) 48%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.75s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .crystal-card-3d:hover {
+      transform: translateY(-6px) rotateX(2deg) rotateY(-1.5deg);
+      box-shadow: 0 28px 50px -16px rgba(139, 98, 142, 0.26), 0 10px 22px -8px rgba(10, 8, 14, 0.2);
+    }
+
+    .crystal-card-3d:hover::before {
+      transform: translateX(120%);
+    }
+
+    /* Transparent Liquid Crystal Floating Cart Button */
+    .transparent-crystal-cart {
+      background: var(--cart-bg);
+      backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+      -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+      border: 1.5px solid var(--cart-border);
+      box-shadow:
+        0 18px 36px -10px rgba(10, 8, 14, 0.32),
+        0 4px 12px rgba(139, 98, 142, 0.16),
+        inset 0 1.5px 2px var(--cart-border);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .transparent-crystal-cart:hover {
+      background: var(--cart-hover);
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .btn-orchid {
+      background: linear-gradient(135deg, #8B628E 0%, #6F4B72 100%);
+      color: #FAF8FC;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 22px -8px rgba(139, 98, 142, 0.55);
+      transition: all 0.22s ease;
+    }
+
+    .btn-orchid:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-crystal-pill {
+      background: var(--pill-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--obsidian-ink);
+      border: 1px solid var(--pill-border);
+      box-shadow: 0 6px 16px -6px rgba(10, 8, 14, 0.18);
+      transition: all 0.2s ease;
+    }
+
+    .btn-crystal-pill:hover {
+      background: var(--pill-hover);
+      transform: translateY(-1px);
+    }
+
+    .crystal-input {
+      background: var(--input-bg);
+      border: 1px solid rgba(139, 98, 142, 0.34);
+      color: var(--obsidian-ink);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .crystal-input:focus {
+      outline: none;
+      border-color: var(--orchid-plum);
+      box-shadow: 0 0 0 3px rgba(139, 98, 142, 0.2);
+      background: var(--input-focus);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--silk-canvas); }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 98, 142, 0.4); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <!-- Ambient Liquid Crystal Background -->
+  <div class="crystal-backdrop" aria-hidden="true">
+    <div class="orb-float orb-a w-96 h-96 top-[-60px] left-[-60px]"></div>
+    <div class="orb-float orb-b w-[28rem] h-[28rem] top-[15%] right-[-80px]" style="animation-delay: -5s;"></div>
+    <div class="orb-float orb-a w-80 h-80 bottom-[8%] left-[18%]" style="animation-delay: -9s;"></div>
+  </div>
+
+  <!-- Inline Crystal Toast Banner -->
+  <div id="crystal-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden max-w-md w-[92%]">
+    <div class="crystal-panel rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-xl">
+      <p id="crystal-toast-text" class="text-xs font-bold"></p>
+      <button onclick="hideToast()" aria-label="Close notification" class="p-1 rounded-lg opacity-70 hover:opacity-100">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dismissible Promo Board -->
+  <div id="promo-board" class="promo-strip backdrop-blur-xl text-xs sm:text-sm py-2 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 mx-auto text-center font-medium">
+        <span class="px-2 py-0.5 rounded-full bg-[#8B628E] text-white text-[10px] font-bold uppercase tracking-wider">New Drop</span>
+        <span>Bridal Pearl & 1g Gold Covering Sets Live • Use <strong class="text-[#8B628E]">BUBBLE10</strong> (10% OFF Retail) or <strong class="text-[#8B628E]">BULK5</strong> (5% OFF Wholesale)</span>
+      </div>
+      <button onclick="togglePromoBoard(false)" aria-label="Hide announcement" class="p-1 rounded-full opacity-75 hover:opacity-100">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Minimalist Crystal Brand Header -->
+  <header class="crystal-header sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <div onclick="navigateTo('storefront')" class="cursor-pointer flex items-center gap-3.5 group">
+        <div class="w-11 h-11 rounded-2xl crystal-panel flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <i data-lucide="gem" class="w-5 h-5 text-[#8B628E]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif-brand text-2xl sm:text-3xl font-bold tracking-tight leading-none">Bubble Creation</h1>
+            <span id="cloud-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold crystal-panel text-[#8B628E]">
+              <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span id="cloud-status-label">Local Preview</span>
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs opacity-70 mt-0.5">
+            Handcrafted Covering & Pearl Jewelleries • Wholesale Raw Material Hub • Pan-India Dispatch
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle-btn" onclick="toggleColorMode()" aria-label="Toggle light or night mode" class="btn-crystal-pill p-2.5 rounded-2xl flex items-center justify-center">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-[#8B628E]"></i>
+        </button>
+        <button onclick="toggleMenuDrawer(true)" class="btn-crystal-pill px-4 py-2.5 rounded-2xl flex items-center gap-2.5 font-semibold text-sm">
+          <i data-lucide="menu" class="w-4 h-4 text-[#8B628E]"></i>
+          <span>Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-Over Crystal Navigation Menu Drawer -->
+  <div id="menu-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleMenuDrawer(false)" class="absolute inset-0 bg-black/35 backdrop-blur-sm"></div>
+    <aside class="relative ml-auto w-full max-w-xs h-full crystal-panel p-6 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-[#8B628E]/20">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest text-[#8B628E] font-bold">Navigation</p>
+            <h2 class="font-serif-brand text-2xl font-bold">Bubble Creation</h2>
+          </div>
+          <button onclick="toggleMenuDrawer(false)" aria-label="Close menu" class="p-2 rounded-xl btn-crystal-pill">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <nav class="mt-5 space-y-2">
+          <button onclick="navigateTo('storefront'); toggleMenuDrawer(false)" class="w-full flex items-center justify-between p-3.5 rounded-2xl btn-crystal-pill transition text-left font-semibold text-sm">
+            <span class="flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4 text-[#8B628E]"></i> Retail Jewellery Store</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+          </button>
+          <button onclick="navigateTo('wholesale'); toggleMenuDrawer(false)" class="w-full flex items-center justify-between p-3.5 rounded-2xl btn-crystal-pill transition text-left font-semibold text-sm">
+            <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-[#8B628E]"></i> Raw Material Wholesale</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#8B628E]/20 text-[#8B628E] font-bold">B2B</span>
+          </button>
+          <button onclick="navigateTo('track'); toggleMenuDrawer(false)" class="w-full flex items-center justify-between p-3.5 rounded-2xl btn-crystal-pill transition text-left font-semibold text-sm">
+            <span class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-[#8B628E]"></i> Track My Order</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+          </button>
+          <button onclick="navigateTo('admin'); toggleMenuDrawer(false)" class="w-full flex items-center justify-between p-3.5 rounded-2xl btn-crystal-pill transition text-left font-bold text-sm text-[#8B628E]">
+            <span class="flex items-center gap-3"><i data-lucide="box" class="w-4 h-4"></i> 3D Admin ERP</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#8B628E] text-white">Owner</span>
+          </button>
+        </nav>
+
+        <div class="mt-6 pt-5 border-t border-[#8B628E]/20 space-y-3">
+          <p class="text-[11px] uppercase tracking-widest opacity-60 font-bold">Store Controls</p>
+          <button onclick="togglePromoBoard(true); toggleMenuDrawer(false)" class="w-full p-3 rounded-xl btn-crystal-pill text-xs font-semibold text-left flex items-center justify-between">
+            <span>Show Top Announcement Board</span>
+            <i data-lucide="megaphone" class="w-4 h-4 text-[#8B628E]"></i>
+          </button>
+          <button onclick="resetDemoData()" class="w-full p-3 rounded-xl btn-crystal-pill text-xs font-semibold text-left flex items-center justify-between opacity-80">
+            <span>Reset Sample Catalog & Orders</span>
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl crystal-panel text-xs space-y-1">
+        <p class="font-bold">Bubble Creation Studio</p>
+        <p class="opacity-75">Direct Instagram-to-Web Storefront & Live Stock ERP</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 pb-28">
+
+    <!-- ==================== VIEW 1: RETAIL STOREFRONT ==================== -->
+    <section id="view-storefront" class="space-y-9">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="crystal-card-3d rounded-3xl p-7 sm:p-8 flex flex-col justify-between min-h-[260px]">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full crystal-panel text-xs font-bold text-[#8B628E] mb-4">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Part 01 • Retail Collection
+            </div>
+            <h2 class="font-serif-brand text-3xl sm:text-4xl font-bold leading-tight">
+              Covering & Pearl Jewelleries
+            </h2>
+            <p class="text-sm opacity-75 mt-2.5 max-w-md leading-relaxed">
+              Handcrafted bridal pearl harams, micro-gold plated jhumkas, and temple chokers crafted with luminous freshwater & shell pearls.
+            </p>
+          </div>
+          <div class="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+            <a href="#retail-showcase" class="btn-orchid px-5 py-2.5 rounded-2xl text-sm font-semibold inline-flex items-center gap-2">
+              <span>Explore Jewelleries</span>
+              <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </a>
+            <span class="text-xs font-semibold opacity-75 px-3 py-1.5 rounded-xl crystal-panel">
+              Live Stock • Instant UPI / COD
+            </span>
+          </div>
+        </div>
+
+        <div class="crystal-card-3d hero-raw-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between min-h-[260px]">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full crystal-panel text-xs font-bold mb-4">
+              <i data-lucide="package-open" class="w-3.5 h-3.5 text-[#8B628E]"></i> Part 02 • B2B & Makers Portal
+            </div>
+            <h2 class="font-serif-brand text-3xl sm:text-4xl font-bold leading-tight">
+              Raw Material Wholesale Page
+            </h2>
+            <p class="text-sm opacity-75 mt-2.5 max-w-md leading-relaxed">
+              Boutique owner or jewellery maker? Open our dedicated wholesale hub for bulk pearl strands, gold-plated clasps, gear wire, and shared raw materials at factory-tier slabs.
+            </p>
+          </div>
+          <div class="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+            <button onclick="navigateTo('wholesale')" class="btn-orchid px-5 py-2.5 rounded-2xl text-sm font-semibold inline-flex items-center gap-2">
+              <span>Open Raw Material Wholesale Page</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+            <span class="text-xs font-semibold text-[#8B628E] px-3 py-1.5 rounded-xl crystal-panel">
+              MOQ Bulk Rates Inside
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retail Showcase Filter & Search Bar -->
+      <div id="retail-showcase" class="crystal-panel rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setRetailFilter('all')" id="filter-all" class="px-4 py-2 rounded-xl text-xs font-bold transition btn-orchid">
+            All Retail Pieces
+          </button>
+          <button onclick="setRetailFilter('jewellery')" id="filter-jewellery" class="px-4 py-2 rounded-xl text-xs font-bold transition btn-crystal-pill">
+            Covering & Pearl Jewels
+          </button>
+          <button onclick="setRetailFilter('both')" id="filter-both" class="px-4 py-2 rounded-xl text-xs font-bold transition btn-crystal-pill">
+            DIY / Dual-Use Kits
+          </button>
+        </div>
+
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-[#8B628E] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="retail-search" oninput="renderStorefront()" type="text" placeholder="Search pearl haram, jhumka..." class="crystal-input w-full pl-10 pr-4 py-2 rounded-xl text-xs font-medium" />
+        </div>
+      </div>
+
+      <!-- Retail Products Grid -->
+      <div id="retail-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: DEDICATED RAW MATERIAL WHOLESALE PAGE ==================== -->
+    <section id="view-wholesale" class="hidden space-y-7">
+      <div class="crystal-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <div>
+          <button onclick="navigateTo('storefront')" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B628E] hover:underline mb-2">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Retail Storefront
+          </button>
+          <h2 class="font-serif-brand text-3xl sm:text-4xl font-bold">Raw Material & Wholesale Hub</h2>
+          <p class="text-sm opacity-75 mt-1">
+            Exclusive B2B & maker wholesale pricing with MOQ tiers • Synced with the exact same live warehouse stock.
+          </p>
+        </div>
+        <div class="crystal-card-3d px-4 py-3 rounded-2xl text-xs space-y-1">
+          <p class="font-bold text-[#8B628E]">Wholesale Coupon Active</p>
+          <p class="opacity-80">Apply <strong>BULK5</strong> at checkout for extra 5% off orders above ₹1,500</p>
+        </div>
+      </div>
+
+      <div id="wholesale-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: LIVE ORDER TRACKING ==================== -->
+    <section id="view-track" class="hidden max-w-2xl mx-auto space-y-6">
+      <div class="crystal-panel rounded-3xl p-6 sm:p-8 space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#8B628E]">Live Dispatch Tracker</span>
+          <h2 class="font-serif-brand text-3xl font-bold mt-1">Track Your Bubble Creation Order</h2>
+          <p class="text-xs opacity-70 mt-1">Enter your Order ID (e.g., <code class="font-bold text-[#8B628E]">ORD-BC-1001</code>) or phone number to view live status.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="track-input" type="text" placeholder="Enter Order ID or 10-digit Phone..." class="crystal-input flex-1 px-4 py-3 rounded-2xl text-sm font-medium" />
+          <button onclick="trackOrder()" class="btn-orchid px-6 py-3 rounded-2xl text-sm font-semibold">Track</button>
+        </div>
+
+        <div id="track-result" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: 3D ADMIN ERP ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div id="admin-login-gate" class="max-w-md mx-auto crystal-card-3d rounded-3xl p-7 sm:p-8 space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl crystal-panel mx-auto flex items-center justify-center shadow-sm">
+            <i data-lucide="shield-check" class="w-7 h-7 text-[#8B628E]"></i>
+          </div>
+          <h2 class="font-serif-brand text-3xl font-bold">Owner ERP Access</h2>
+          <p class="text-xs opacity-70">Sign in with your Bubble Creation owner credentials to manage inventory, photos & sales reports.</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold opacity-80 mb-1">Owner Email</label>
+            <input id="admin-email" type="email" required placeholder="owner@bubblecreation.in" class="crystal-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold opacity-80 mb-1">Password</label>
+            <input id="admin-password" type="password" required placeholder="••••••••" class="crystal-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+          <p id="admin-login-error" class="text-xs text-rose-500 font-semibold hidden"></p>
+          <button type="submit" class="btn-orchid w-full py-3 rounded-2xl text-sm font-bold">Unlock 3D Admin ERP</button>
+        </form>
+
+        <div id="demo-unlock-wrapper" class="pt-3 border-t border-[#8B628E]/20 text-center">
+          <button onclick="quickDemoUnlock()" class="btn-crystal-pill w-full py-2.5 rounded-xl text-xs font-bold text-[#8B628E]">
+            Quick Demo Unlock (Local Preview Only)
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-workspace" class="hidden space-y-6">
+        <div class="crystal-panel rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#8B628E] text-white text-[10px] font-bold uppercase tracking-wider">3D Crystal ERP</span>
+              <span id="erp-mode-badge" class="px-2.5 py-0.5 rounded-full crystal-panel text-[11px] font-semibold">Mode: Local Preview</span>
+            </div>
+            <h2 class="font-serif-brand text-3xl font-bold mt-1">Bubble Creation Command Center</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openProductModal()" class="btn-orchid px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Create New SKU
+            </button>
+            <button onclick="adminSignOut()" class="btn-crystal-pill px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 opacity-85">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Lock ERP
+            </button>
+          </div>
+        </div>
+
+        <div id="erp-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="crystal-panel rounded-2xl p-2 flex flex-wrap gap-2">
+          <button onclick="switchErpTab('inventory')" id="erp-tab-inventory" class="px-4 py-2 rounded-xl text-xs font-bold btn-orchid">Inventory (CRUD)</button>
+          <button onclick="switchErpTab('orders')" id="erp-tab-orders" class="px-4 py-2 rounded-xl text-xs font-bold btn-crystal-pill">Orders & Dispatch</button>
+          <button onclick="switchErpTab('register')" id="erp-tab-register" class="px-4 py-2 rounded-xl text-xs font-bold btn-crystal-pill">Stock Register</button>
+          <button onclick="switchErpTab('reports')" id="erp-tab-reports" class="px-4 py-2 rounded-xl text-xs font-bold btn-crystal-pill">Sales Report (UPI vs COD)</button>
+          <button onclick="switchErpTab('bom')" id="erp-tab-bom" class="px-4 py-2 rounded-xl text-xs font-bold btn-crystal-pill">Jewellery Crafting (BOM)</button>
+        </div>
+
+        <div id="erp-panel-inventory" class="crystal-panel rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base">Live Product & Raw Material Master</h3>
+              <p class="text-xs opacity-65">Supports Jewellery, Raw Material, or Both • Mobile photo upload & instant stock sync.</p>
+            </div>
+            <button onclick="openProductModal()" class="btn-crystal-pill px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-[#8B628E]"></i> Add Product / Material
+            </button>
+          </div>
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="border-b border-[#8B628E]/20 text-[11px] uppercase tracking-wider opacity-60">
+                <th class="py-3 px-2">Item & Photo</th>
+                <th class="py-3 px-2">Category</th>
+                <th class="py-3 px-2">Retail</th>
+                <th class="py-3 px-2">Wholesale (MOQ)</th>
+                <th class="py-3 px-2">Live Stock</th>
+                <th class="py-3 px-2 text-right">CRUD Actions</th>
+              </tr>
+            </thead>
+            <tbody id="erp-inventory-body" class="divide-y divide-[#8B628E]/15 text-xs"></tbody>
+          </table>
+        </div>
+
+        <div id="erp-panel-orders" class="hidden crystal-panel rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <h3 class="font-bold text-base mb-4">Customer & Wholesale Orders</h3>
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="border-b border-[#8B628E]/20 text-[11px] uppercase tracking-wider opacity-60">
+                <th class="py-3 px-2">Order ID</th>
+                <th class="py-3 px-2">Buyer & Delivery Address</th>
+                <th class="py-3 px-2">Channel</th>
+                <th class="py-3 px-2">Payment</th>
+                <th class="py-3 px-2">Total</th>
+                <th class="py-3 px-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="erp-orders-body" class="divide-y divide-[#8B628E]/15 text-xs"></tbody>
+          </table>
+        </div>
+
+        <div id="erp-panel-register" class="hidden crystal-panel rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">Stock Movement Audit Register</h3>
+              <p class="text-xs opacity-65">Every retail sale, wholesale dispatch, restock, and BOM craft logged automatically.</p>
+            </div>
+            <button onclick="exportRegisterCsv()" class="btn-crystal-pill px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-[#8B628E]"></i> Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="border-b border-[#8B628E]/20 text-[11px] uppercase tracking-wider opacity-60">
+                  <th class="py-2.5 px-2">Time</th>
+                  <th class="py-2.5 px-2">SKU / Item</th>
+                  <th class="py-2.5 px-2">Type</th>
+                  <th class="py-2.5 px-2">Qty</th>
+                  <th class="py-2.5 px-2">Balance After</th>
+                  <th class="py-2.5 px-2">Ref</th>
+                </tr>
+              </thead>
+              <tbody id="erp-register-body" class="divide-y divide-[#8B628E]/15 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="erp-panel-reports" class="hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="payment-split-cards"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="crystal-panel rounded-3xl p-6">
+              <h4 class="font-bold text-sm mb-3">UPI vs. COD & Prepaid Payment Split</h4>
+              <div class="h-64"><canvas id="chart-payments"></canvas></div>
+            </div>
+            <div class="crystal-panel rounded-3xl p-6">
+              <h4 class="font-bold text-sm mb-3">Retail Storefront vs. Wholesale Revenue</h4>
+              <div class="h-64"><canvas id="chart-channels"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="erp-panel-bom" class="hidden crystal-panel rounded-3xl p-6 space-y-4">
+          <div>
+            <h3 class="font-bold text-base">Workshop Crafting (Bill of Materials)</h3>
+            <p class="text-xs opacity-70">Convert raw pearls and clasps into finished bridal jewellery with one tap—automatically deducting raw materials and adding finished stock.</p>
+          </div>
+          <div id="bom-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TRANSPARENT LIQUID CRYSTAL FLOATING CART BUTTON -->
+  <button
+    id="floating-cart-btn"
+    onclick="toggleCartDrawer(true)"
+    aria-label="Open Shopping Cart"
+    class="transparent-crystal-cart fixed bottom-6 right-6 z-40 px-5 py-3.5 rounded-full flex items-center gap-3"
+  >
+    <div class="relative flex items-center justify-center">
+      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+      <span id="floating-cart-count" class="-top-2 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#8B628E] text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+        0
+      </span>
+    </div>
+    <div class="text-left leading-tight pr-0.5">
+      <p class="text-[10px] font-bold uppercase tracking-wider opacity-70">Crystal Bag</p>
+      <p id="floating-cart-total" class="text-sm font-extrabold">₹0</p>
+    </div>
+  </button>
+
+  <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/35 backdrop-blur-sm"></div>
+    <aside class="relative ml-auto w-full max-w-md h-full crystal-panel p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between pb-4 border-b border-[#8B628E]/20">
+          <div>
+            <span id="cart-tier-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full crystal-panel text-[#8B628E]">Retail Bag</span>
+            <h3 class="font-serif-brand text-2xl font-bold mt-1">Your Shopping Bag</h3>
+          </div>
+          <button onclick="toggleCartDrawer(false)" aria-label="Close bag" class="p-2 rounded-xl btn-crystal-pill">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl crystal-panel text-xs font-bold">
+          <button id="checkout-step1-tab" onclick="setCheckoutStep(1)" class="py-2 rounded-xl btn-orchid">1. Bag & Promo</button>
+          <button id="checkout-step2-tab" onclick="setCheckoutStep(2)" class="py-2 rounded-xl opacity-70">2. Delivery & Pay</button>
+        </div>
+
+        <div id="checkout-step-1" class="space-y-4">
+          <div id="cart-items-list" class="space-y-3"></div>
+
+          <div class="p-3.5 rounded-2xl crystal-panel space-y-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider opacity-70">Apply Promo Code</label>
+            <div class="flex gap-2">
+              <input id="promo-input" type="text" placeholder="BUBBLE10 or BULK5" class="crystal-input flex-1 px-3 py-2 rounded-xl text-xs uppercase font-bold" />
+              <button onclick="applyPromoCode()" class="btn-crystal-pill px-4 py-2 rounded-xl text-xs font-bold text-[#8B628E]">Apply</button>
+            </div>
+            <p id="promo-msg" class="text-[11px] font-semibold text-emerald-500 hidden"></p>
+          </div>
+        </div>
+
+        <div id="checkout-step-2" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl crystal-panel space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#8B628E]"></i> Delivery Pincode Check
+              </span>
+              <span id="pincode-eta-badge" class="text-[11px] font-bold text-[#8B628E]"></span>
+            </div>
+            <div class="flex gap-2">
+              <input id="checkout-pincode" maxlength="6" oninput="checkPincodeEta()" type="text" placeholder="6-digit Pincode (e.g. 560001)" class="crystal-input flex-1 px-3 py-2 rounded-xl text-xs font-semibold" />
+              <button type="button" onclick="checkPincodeEta()" class="btn-crystal-pill px-3.5 py-2 rounded-xl text-xs font-bold">Check</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider opacity-65">Saved Delivery Addresses</p>
+            <div id="saved-addresses-list" class="space-y-2"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl crystal-panel space-y-2.5">
+            <p class="text-xs font-bold">Or Enter Delivery Details</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="buyer-name" type="text" placeholder="Full Name *" class="crystal-input px-3 py-2 rounded-xl text-xs" />
+              <input id="buyer-phone" type="tel" placeholder="WhatsApp Phone *" class="crystal-input px-3 py-2 rounded-xl text-xs" />
+            </div>
+            <textarea id="buyer-address" rows="2" placeholder="House/Shop No, Street, Landmark, City, State *" class="crystal-input w-full px-3 py-2 rounded-xl text-xs"></textarea>
+            <div class="flex items-center justify-between">
+              <select id="address-tag" class="crystal-input px-3 py-1.5 rounded-xl text-xs font-semibold">
+                <option value="Home">Home Address</option>
+                <option value="Shop / Boutique">Shop / Boutique</option>
+              </select>
+              <button type="button" onclick="saveCurrentAddress()" class="text-xs font-bold text-[#8B628E] hover:underline">+ Save Address</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-5 border-t border-[#8B628E]/20 space-y-3">
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between opacity-70"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+          <div class="flex justify-between text-emerald-500 font-semibold"><span>Discount</span><span id="cart-discount">-₹0</span></div>
+          <div class="flex justify-between text-sm font-extrabold pt-1"><span>Payable Total</span><span id="cart-payable">₹0</span></div>
+        </div>
+
+        <button id="checkout-primary-btn" onclick="handleCheckoutPrimaryBtn()" class="btn-orchid w-full py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
+          <span>Proceed to Delivery Address</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== PAYMENT GATEWAY MODAL ==================== -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closePaymentModal()" class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
+    <div class="relative w-full max-w-md crystal-panel rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#8B628E]/20 pb-3.5">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#8B628E]">Bubble Creation Secure Pay</span>
+          <h3 class="font-serif-brand text-2xl font-bold">Complete Your Order</h3>
+        </div>
+        <button onclick="closePaymentModal()" aria-label="Close payment modal" class="p-2 rounded-xl btn-crystal-pill"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-4 rounded-2xl crystal-panel flex items-center justify-between">
+        <span class="text-xs font-bold opacity-80">Total Payable Amount</span>
+        <span id="pay-modal-amount" class="text-xl font-extrabold text-[#8B628E]">₹0</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5" id="payment-method-grid">
+        <button type="button" onclick="selectPaymentMethod('UPI')" data-pay="UPI" class="pay-opt p-3 rounded-2xl border-2 border-[#8B628E] crystal-panel text-left">
+          <p class="text-xs font-extrabold">UPI / GPay / PhonePe</p>
+          <p class="text-[10px] text-emerald-500 font-semibold">Instant Confirmation</p>
+        </button>
+        <button type="button" onclick="selectPaymentMethod('COD')" data-pay="COD" class="pay-opt p-3 rounded-2xl btn-crystal-pill text-left">
+          <p class="text-xs font-extrabold">Cash on Delivery</p>
+          <p class="text-[10px] opacity-65">Pay on Doorstep</p>
+        </button>
+        <button type="button" onclick="selectPaymentMethod('Card')" data-pay="Card" class="pay-opt p-3 rounded-2xl btn-crystal-pill text-left">
+          <p class="text-xs font-extrabold">Debit / Credit Card</p>
+          <p class="text-[10px] opacity-65">Visa, Mastercard, RuPay</p>
+        </button>
+        <button type="button" onclick="selectPaymentMethod('NetBanking')" data-pay="NetBanking" class="pay-opt p-3 rounded-2xl btn-crystal-pill text-left">
+          <p class="text-xs font-extrabold">NetBanking</p>
+          <p class="text-[10px] opacity-65">All Indian Banks</p>
+        </button>
+      </div>
+
+      <button id="confirm-order-btn" onclick="confirmOrderPayment()" class="btn-orchid w-full py-3.5 rounded-2xl text-sm font-bold">
+        Confirm & Place Order
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER RECEIPT & WHATSAPP BILL MODAL ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeReceiptModal()" class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
+    <div class="relative w-full max-w-md crystal-panel rounded-3xl p-6 sm:p-7 space-y-4">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        </div>
+        <h3 class="font-serif-brand text-2xl font-bold">Order Confirmed & Stock Synced!</h3>
+        <p id="receipt-order-id" class="text-xs font-bold text-[#8B628E]"></p>
+      </div>
+
+      <div id="receipt-details" class="p-4 rounded-2xl crystal-panel text-xs space-y-1.5"></div>
+
+      <div class="flex gap-2.5">
+        <button onclick="copyWhatsAppBill()" class="btn-orchid flex-1 py-3 rounded-2xl text-xs font-bold inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Copy WhatsApp Bill
+        </button>
+        <button onclick="closeReceiptModal()" class="btn-crystal-pill px-4 py-3 rounded-2xl text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN CREATE / EDIT SKU MODAL ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeProductModal()" class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
+    <div class="relative w-full max-w-lg crystal-panel rounded-3xl p-6 sm:p-7 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-[#8B628E]/20">
+        <h3 id="product-modal-title" class="font-serif-brand text-2xl font-bold">Create New SKU</h3>
+        <button onclick="closeProductModal()" aria-label="Close SKU modal" class="p-2 rounded-xl btn-crystal-pill"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <form onsubmit="saveProductForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="prod-id" />
+
+        <div class="p-3.5 rounded-2xl crystal-panel flex items-center gap-4">
+          <div id="prod-photo-preview" class="w-16 h-16 rounded-2xl crystal-panel flex items-center justify-center overflow-hidden shrink-0">
+            <i data-lucide="camera" class="w-6 h-6 text-[#8B628E]"></i>
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <label class="btn-crystal-pill px-3 py-1.5 rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer text-[#8B628E]">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Upload / Snap Mobile Photo</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handleMobilePhotoSelect(event)" class="hidden" />
+            </label>
+            <p id="photo-compress-status" class="text-[11px] opacity-65">Auto-compresses phone photos to ~90 KB WebP</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">SKU Code *</label>
+            <input id="prod-sku" required placeholder="BC-PRL-105" class="crystal-input w-full px-3 py-2 rounded-xl uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Category *</label>
+            <select id="prod-category" class="crystal-input w-full px-3 py-2 rounded-xl font-semibold">
+              <option value="jewellery">Covering & Pearl Jewellery</option>
+              <option value="raw">Raw Material (Wholesale)</option>
+              <option value="both">Both (Jewellery + Raw Material)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">Product / Material Name *</label>
+          <input id="prod-name" required placeholder="e.g. Bridal 5-Layer Pearl Haram" class="crystal-input w-full px-3 py-2 rounded-xl" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Retail Price (₹) *</label>
+            <input id="prod-retail" type="number" min="1" required class="crystal-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Wholesale (₹) *</label>
+            <input id="prod-wholesale" type="number" min="1" required class="crystal-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Wholesale MOQ *</label>
+            <input id="prod-moq" type="number" min="1" value="5" required class="crystal-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Live Stock *</label>
+            <input id="prod-stock" type="number" min="0" required class="crystal-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Reorder Alert</label>
+            <input id="prod-reorder" type="number" min="0" value="5" class="crystal-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Unit</label>
+            <input id="prod-unit" value="piece" class="crystal-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">Description</label>
+          <textarea id="prod-desc" rows="2" placeholder="Finish, pearl grade, polish warranty..." class="crystal-input w-full px-3 py-2 rounded-xl"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProductModal()" class="btn-crystal-pill px-4 py-2.5 rounded-xl font-bold">Cancel</button>
+          <button id="save-sku-btn" type="submit" class="btn-orchid px-5 py-2.5 rounded-xl font-bold">Save SKU to Live Store</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: 'https://kghsrsgvdyrxnjwkdshk.supabase.co/rest/v1/',
+      publishableKey: 'sb_publishable_wcwrVWMwoBPo--47bpEwXw_LgJ3rKuF'
+    };
+
+    const isSupabaseConfigured =
+      SUPABASE_CONFIG.url.startsWith('https://') &&
+      !SUPABASE_CONFIG.url.includes('YOUR-PROJECT-ID') &&
+      !SUPABASE_CONFIG.publishableKey.includes('YOUR-PUBLISHABLE');
+
+    const sb = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey)
+      : null;
+
+    const THEME_KEY = 'bubble_creation_theme_v1';
+
+    function getSavedTheme() {
+      try {
+        return localStorage.getItem(THEME_KEY) || 'light';
+      } catch (e) {
+        return 'light';
+      }
+    }
+
+    function applyTheme(mode) {
+      const isNight = mode === 'night';
+      document.documentElement.setAttribute('data-theme', isNight ? 'night' : 'light');
+      try {
+        localStorage.setItem(THEME_KEY, isNight ? 'night' : 'light');
+      } catch (e) {}
+
+      const iconEl = document.getElementById('theme-icon');
+      if (iconEl) {
+        iconEl.setAttribute('data-lucide', isNight ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+
+      if (!document.getElementById('erp-panel-reports')?.classList.contains('hidden')) {
+        renderSalesCharts();
+      }
+    }
+
+    function toggleColorMode() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'night' ? 'light' : 'night');
+    }
+
+    function generateUuid() {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+      });
+    }
+
+    function toDbProduct(p) {
+      return {
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        category: p.category,
+        unit: p.unit,
+        retail_price: Number(p.retailPrice),
+        wholesale_price: Number(p.wholesalePrice),
+        moq: Number(p.moq),
+        stock: Number(p.stock),
+        reorder_level: Number(p.reorderLevel),
+        image_url: p.imageUrl || '',
+        description: p.description || ''
+      };
+    }
+
+    function fromDbProduct(row) {
+      return {
+        id: row.id,
+        sku: row.sku,
+        name: row.name,
+        category: row.category || 'jewellery',
+        unit: row.unit || 'piece',
+        retailPrice: Number(row.retail_price ?? row.retailPrice ?? 0),
+        wholesalePrice: Number(row.wholesale_price ?? row.wholesalePrice ?? 0),
+        moq: Number(row.moq ?? 1),
+        stock: Number(row.stock ?? 0),
+        reorderLevel: Number(row.reorder_level ?? row.reorderLevel ?? 5),
+        imageUrl: row.image_url ?? row.imageUrl ?? '',
+        description: row.description || ''
+      };
+    }
+
+    function fromDbOrder(row) {
+      return {
+        id: row.id,
+        buyerName: row.buyer_name ?? row.buyerName,
+        buyerPhone: row.buyer_phone ?? row.buyerPhone,
+        addressText: row.address_text ?? row.addressText,
+        tier: row.tier || 'retail',
+        paymentMethod: row.payment_method ?? row.paymentMethod ?? 'UPI',
+        paymentStatus: row.payment_status ?? row.paymentStatus ?? 'Paid',
+        txnId: row.txn_id ?? row.txnId ?? '',
+        status: row.status || 'New',
+        items: Array.isArray(row.items) ? row.items : [],
+        total: Number(row.total ?? 0),
+        createdAt: row.created_at ? new Date(row.created_at).toLocaleString() : new Date().toLocaleString()
+      };
+    }
+
+    const SEED_PRODUCTS = [
+      {
+        id: '11111111-1111-4111-8111-111111111101',
+        sku: 'BC-JWL-101',
+        name: 'Royal Kundan & Freshwater Pearl Haram',
+        category: 'jewellery',
+        unit: 'set',
+        retailPrice: 1850,
+        wholesalePrice: 1290,
+        moq: 3,
+        stock: 14,
+        reorderLevel: 4,
+        imageUrl: '',
+        description: '1g micro-gold forming bridal haram layered with AAA luster shell pearls & matching jhumkas.'
+      },
+      {
+        id: '11111111-1111-4111-8111-111111111102',
+        sku: 'BC-JWL-102',
+        name: 'Lotus Pearl Chandbali Jhumkas',
+        category: 'jewellery',
+        unit: 'pair',
+        retailPrice: 690,
+        wholesalePrice: 440,
+        moq: 6,
+        stock: 28,
+        reorderLevel: 6,
+        imageUrl: '',
+        description: 'Lightweight anti-tarnish gold covering chandbalis with cascading pearl drops.'
+      },
+      {
+        id: '11111111-1111-4111-8111-111111111201',
+        sku: 'BC-RAW-201',
+        name: 'AAA Ivory Glass Pearl Beads (8mm Strand)',
+        category: 'raw',
+        unit: 'strand (100 beads)',
+        retailPrice: 180,
+        wholesalePrice: 95,
+        moq: 10,
+        stock: 85,
+        reorderLevel: 20,
+        imageUrl: '',
+        description: 'High-sheen scratch-resistant pearl strands for bridal necklaces & ear hangings.'
+      },
+      {
+        id: '11111111-1111-4111-8111-111111111202',
+        sku: 'BC-RAW-202',
+        name: '1g Gold Plated Peacock Side Pendants',
+        category: 'raw',
+        unit: 'pair',
+        retailPrice: 320,
+        wholesalePrice: 185,
+        moq: 10,
+        stock: 42,
+        reorderLevel: 10,
+        imageUrl: '',
+        description: 'Cast brass connectors with ruby-emerald Kemp stones for custom haram assembly.'
+      },
+      {
+        id: '11111111-1111-4111-8111-111111111301',
+        sku: 'BC-BTH-301',
+        name: 'Bridal Pearl Choker DIY & Ready Kit',
+        category: 'both',
+        unit: 'kit',
+        retailPrice: 950,
+        wholesalePrice: 620,
+        moq: 5,
+        stock: 19,
+        reorderLevel: 5,
+        imageUrl: '',
+        description: 'Available both as a finished choker for shoppers and unassembled bulk kit for boutique makers.'
+      },
+      {
+        id: '11111111-1111-4111-8111-111111111203',
+        sku: 'BC-RAW-203',
+        name: 'Gold-Tone Gear Wire & Lobster Clasp Pack',
+        category: 'raw',
+        unit: 'pack (50 sets)',
+        retailPrice: 240,
+        wholesalePrice: 130,
+        moq: 10,
+        stock: 60,
+        reorderLevel: 15,
+        imageUrl: '',
+        description: 'Flexible nylon-coated beading wire with anti-tarnish screw & lobster locks.'
+      }
+    ];
+
+    const SEED_ORDERS = [
+      {
+        id: 'ORD-BC-1001',
+        buyerName: 'Ananya Boutique',
+        buyerPhone: '9845011223',
+        addressText: 'Shop 14, Commercial Street, Bengaluru - 560001 (Shop / Boutique)',
+        tier: 'wholesale',
+        paymentMethod: 'UPI',
+        paymentStatus: 'Paid',
+        txnId: 'PAY-BC-88412',
+        status: 'Shipped',
+        items: [{ name: 'AAA Ivory Glass Pearl Beads (8mm Strand)', qty: 10, price: 95 }],
+        total: 950,
+        createdAt: new Date(Date.now() - 86400000).toLocaleString()
+      },
+      {
+        id: 'ORD-BC-1002',
+        buyerName: 'Divya Krishnan',
+        buyerPhone: '9790144556',
+        addressText: '42, Anna Nagar East, Chennai - 600102 (Home)',
+        tier: 'retail',
+        paymentMethod: 'COD',
+        paymentStatus: 'Pending (COD)',
+        txnId: 'COD-BC-55109',
+        status: 'New',
+        items: [{ name: 'Royal Kundan & Freshwater Pearl Haram', qty: 1, price: 1850 }],
+        total: 1850,
+        createdAt: new Date(Date.now() - 3600000).toLocaleString()
+      }
+    ];
+
+    const BOM_RECIPES = [
+      {
+        id: 'bom-1',
+        outputSku: 'BC-JWL-101',
+        outputName: 'Royal Kundan & Freshwater Pearl Haram',
+        inputs: [
+          { sku: 'BC-RAW-201', name: 'AAA Ivory Glass Pearl Beads', qty: 2 },
+          { sku: 'BC-RAW-202', name: '1g Gold Plated Peacock Side Pendants', qty: 1 }
+        ]
+      },
+      {
+        id: 'bom-2',
+        outputSku: 'BC-BTH-301',
+        outputName: 'Bridal Pearl Choker DIY & Ready Kit',
+        inputs: [
+          { sku: 'BC-RAW-201', name: 'AAA Ivory Glass Pearl Beads', qty: 1 },
+          { sku: 'BC-RAW-203', name: 'Gold-Tone Gear Wire & Lobster Clasp Pack', qty: 1 }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'bubble_creation_crystal_erp_v2';
+    let state = loadState();
+    let retailFilter = 'all';
+    let checkoutStep = 1;
+    let selectedPayment = 'UPI';
+    let appliedPromo = null;
+    let adminUnlocked = false;
+    let pendingUploadDataUrl = '';
+    let pendingUploadBlob = null;
+    let lastReceiptText = '';
+    let paymentChartInstance = null;
+    let channelChartInstance = null;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('crystal-toast');
+      document.getElementById('crystal-toast-text').textContent = message;
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
+    }
+
+    function hideToast() {
+      document.getElementById('crystal-toast').classList.add('hidden');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        products: SEED_PRODUCTS,
+        orders: SEED_ORDERS,
+        register: [
+          {
+            time: new Date().toLocaleTimeString(),
+            sku: 'BC-JWL-101',
+            itemName: 'Royal Kundan & Freshwater Pearl Haram',
+            direction: 'IN',
+            type: 'Opening Stock',
+            qty: 14,
+            balanceAfter: 14,
+            ref: 'INIT'
+          }
+        ],
+        cart: [],
+        savedAddresses: [
+          {
+            id: 'addr-1',
+            name: 'Meera Nair',
+            phone: '9840123456',
+            pincode: '560038',
+            tag: 'Home',
+            address: '12, 100 Feet Rd, Indiranagar, Bengaluru'
+          }
+        ]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function syncFromSupabase() {
+      if (!sb) return;
+      try {
+        const { data: sessionData } = await sb.auth.getSession();
+        if (sessionData?.session) adminUnlocked = true;
+
+        const [{ data: prodRows }, { data: orderRows }] = await Promise.all([
+          sb.from('products').select('*').order('created_at', { ascending: false }),
+          sb.from('orders').select('*').order('created_at', { ascending: false })
+        ]);
+
+        if (prodRows && prodRows.length > 0) state.products = prodRows.map(fromDbProduct);
+        if (orderRows && orderRows.length > 0) state.orders = orderRows.map(fromDbOrder);
+
+        saveState();
+        renderStorefront();
+        renderWholesale();
+        if (adminUnlocked) renderAdminView();
+
+        sb.channel('bubble-live-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => syncFromSupabase())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => syncFromSupabase())
+          .subscribe();
+      } catch (err) {
+        console.warn('Supabase sync notice:', err.message);
+      }
+    }
+
+    async function pushRegisterEntry(entry) {
+      state.register.unshift(entry);
+      if (!sb) return;
+      await sb.from('stock_register').insert({
+        sku: entry.sku,
+        item_name: entry.itemName,
+        direction: entry.direction,
+        type: entry.type,
+        qty: entry.qty,
+        balance_after: entry.balanceAfter,
+        ref: entry.ref
+      });
+    }
+
+    function navigateTo(view) {
+      ['storefront', 'wholesale', 'track', 'admin'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (view === 'admin') renderAdminView();
+      if (view === 'wholesale') renderWholesale();
+    }
+
+    function toggleMenuDrawer(open) {
+      document.getElementById('menu-drawer').classList.toggle('hidden', !open);
+    }
+
+    function togglePromoBoard(show) {
+      document.getElementById('promo-board').classList.toggle('hidden', !show);
+    }
+
+    function toggleCartDrawer(open) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+      if (open) {
+        setCheckoutStep(1);
+        renderCart();
+      }
+    }
+
+    function setRetailFilter(cat) {
+      retailFilter = cat;
+      ['all', 'jewellery', 'both'].forEach((c) => {
+        const el = document.getElementById(`filter-${c}`);
+        el.className =
+          c === cat
+            ? 'px-4 py-2 rounded-xl text-xs font-bold transition btn-orchid'
+            : 'px-4 py-2 rounded-xl text-xs font-bold transition btn-crystal-pill';
+      });
+      renderStorefront();
+    }
+
+    function renderProductMedia(p) {
+      if (p.imageUrl) {
+        return `<img src="${p.imageUrl}" alt="${p.name}" class="w-full h-48 object-cover rounded-2xl border border-white/25" />`;
+      }
+      const isJewel = p.category !== 'raw';
+      return `
+        <div class="w-full h-48 rounded-2xl ${isJewel ? 'crystal-panel' : 'hero-raw-card'} flex flex-col items-center justify-center p-4 text-center">
+          <div class="w-12 h-12 rounded-2xl crystal-panel flex items-center justify-center shadow-sm mb-2">
+            <i data-lucide="${isJewel ? 'gem' : 'layers'}" class="w-6 h-6 text-[#8B628E]"></i>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[#8B628E]">${p.sku}</span>
+        </div>
+      `;
+    }
+
+    function renderStorefront() {
+      const query = (document.getElementById('retail-search')?.value || '').toLowerCase();
+      const retailProducts = state.products.filter((p) => {
+        const isRetailEligible = p.category === 'jewellery' || p.category === 'both';
+        const matchesCat = retailFilter === 'all' || p.category === retailFilter;
+        const matchesQuery =
+          p.name.toLowerCase().includes(query) ||
+          (p.description || '').toLowerCase().includes(query) ||
+          p.sku.toLowerCase().includes(query);
+        return isRetailEligible && matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById('retail-grid');
+      grid.innerHTML = retailProducts
+        .map(
+          (p) => `
+          <article class="crystal-card-3d rounded-3xl p-5 flex flex-col justify-between">
+            <div class="relative z-10 space-y-3.5">
+              ${renderProductMedia(p)}
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full crystal-panel text-[#8B628E]">
+                  ${p.category === 'both' ? 'Jewellery & DIY Kit' : 'Covering & Pearl'}
+                </span>
+                <span class="text-[11px] font-bold ${p.stock > 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                  ${p.stock > 0 ? `${p.stock} in stock` : 'Sold Out'}
+                </span>
+              </div>
+              <div>
+                <h3 class="font-serif-brand text-2xl font-bold leading-snug">${p.name}</h3>
+                <p class="text-xs opacity-70 mt-1 line-clamp-2">${p.description || ''}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 pt-4 mt-4 border-t border-[#8B628E]/20 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider opacity-60 font-bold">Retail Price</p>
+                <p class="text-xl font-extrabold">₹${p.retailPrice.toLocaleString()} <span class="text-xs font-medium opacity-60">/ ${p.unit}</span></p>
+              </div>
+              <button
+                onclick="addToCart('${p.id}', 'retail', 1)"
+                ${p.stock <= 0 ? 'disabled' : ''}
+                class="btn-orchid px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    function renderWholesale() {
+      const wholesaleProducts = state.products.filter((p) => p.category === 'raw' || p.category === 'both');
+      const grid = document.getElementById('wholesale-grid');
+
+      grid.innerHTML = wholesaleProducts
+        .map((p) => {
+          const savingsPct = Math.max(5, Math.round(((p.retailPrice - p.wholesalePrice) / p.retailPrice) * 100));
+          const canFulfillMoq = p.stock >= p.moq;
+          return `
+            <article class="crystal-card-3d rounded-3xl p-5 flex flex-col justify-between">
+              <div class="relative z-10 space-y-3.5">
+                ${renderProductMedia(p)}
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full hero-raw-card border border-white/20">
+                    MOQ: ${p.moq} ${p.unit}s • Save ${savingsPct}%
+                  </span>
+                  <span class="text-[11px] font-bold ${canFulfillMoq ? 'text-emerald-500' : 'text-amber-400'}">
+                    Live Stock: ${p.stock}
+                  </span>
+                </div>
+                <div>
+                  <h3 class="font-serif-brand text-2xl font-bold leading-snug">${p.name}</h3>
+                  <p class="text-xs opacity-70 mt-1">${p.description || ''}</p>
+                </div>
+              </div>
+
+              <div class="relative z-10 pt-4 mt-4 border-t border-[#8B628E]/20 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] uppercase tracking-wider text-[#8B628E] font-bold">Wholesale Tier</p>
+                  <p class="text-xl font-extrabold">
+                    ₹${p.wholesalePrice.toLocaleString()}
+                    <span class="text-xs line-through opacity-45 font-medium ml-1">₹${p.retailPrice}</span>
+                  </p>
+                </div>
+                <button
+                  onclick="addToCart('${p.id}', 'wholesale', ${p.moq})"
+                  ${!canFulfillMoq ? 'disabled' : ''}
+                  class="btn-orchid px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+                >
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i> Add MOQ (${p.moq})
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    function addToCart(productId, tier, qtyToAdd) {
+      const product = state.products.find((p) => p.id === productId);
+      if (!product) return;
+
+      if (state.cart.length > 0 && state.cart[0].tier !== tier) {
+        state.cart = [];
+        appliedPromo = null;
+        showToast(`Switched Crystal Bag to ${tier.toUpperCase()} pricing.`);
+      }
+
+      const existing = state.cart.find((c) => c.productId === productId);
+      const nextQty = (existing ? existing.qty : 0) + qtyToAdd;
+
+      if (nextQty > product.stock) {
+        showToast(`Only ${product.stock} units available in live stock.`);
+        return;
+      }
+
+      if (existing) existing.qty = nextQty;
+      else state.cart.push({ productId, qty: qtyToAdd, tier });
+
+      saveState();
+      updateFloatingCartBadge();
+      showToast(`Added ${qtyToAdd}× ${product.name} to Crystal Bag`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = state.cart.find((c) => c.productId === productId);
+      const product = state.products.find((p) => p.id === productId);
+      if (!item || !product) return;
+
+      const minQty = item.tier === 'wholesale' ? product.moq : 1;
+      const nextQty = item.qty + delta;
+
+      if (nextQty < minQty) state.cart = state.cart.filter((c) => c.productId !== productId);
+      else if (nextQty <= product.stock) item.qty = nextQty;
+
+      saveState();
+      renderCart();
+      updateFloatingCartBadge();
+    }
+
+    function getCartTotals() {
+      let subtotal = 0;
+      let count = 0;
+      const tier = state.cart[0]?.tier || 'retail';
+
+      for (const c of state.cart) {
+        const p = state.products.find((item) => item.id === c.productId);
+        if (!p) continue;
+        const unitPrice = c.tier === 'wholesale' ? p.wholesalePrice : p.retailPrice;
+        subtotal += unitPrice * c.qty;
+        count += c.qty;
+      }
+
+      let discount = 0;
+      if (appliedPromo === 'BUBBLE10' && tier === 'retail') discount = Math.round(subtotal * 0.1);
+      if (appliedPromo === 'BULK5' && tier === 'wholesale' && subtotal >= 1500) discount = Math.round(subtotal * 0.05);
+
+      return { subtotal, discount, payable: Math.max(0, subtotal - discount), count, tier };
+    }
+
+    function updateFloatingCartBadge() {
+      const { count, payable } = getCartTotals();
+      document.getElementById('floating-cart-count').textContent = count;
+      document.getElementById('floating-cart-total').textContent = `₹${payable.toLocaleString()}`;
+    }
+
+    function applyPromoCode() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      const msg = document.getElementById('promo-msg');
+      const { tier, subtotal } = getCartTotals();
+
+      if (code === 'BUBBLE10' && tier === 'retail') {
+        appliedPromo = 'BUBBLE10';
+        msg.textContent = '10% Retail Discount Applied!';
+        msg.classList.remove('hidden');
+      } else if (code === 'BULK5' && tier === 'wholesale' && subtotal >= 1500) {
+        appliedPromo = 'BULK5';
+        msg.textContent = '5% Wholesale Bulk Discount Applied!';
+        msg.classList.remove('hidden');
+      } else {
+        appliedPromo = null;
+        msg.textContent = 'Use BUBBLE10 (Retail) or BULK5 (Wholesale ₹1500+)';
+        msg.classList.remove('hidden');
+      }
+      renderCart();
+      updateFloatingCartBadge();
+    }
+
+    function setCheckoutStep(step) {
+      checkoutStep = step;
+      document.getElementById('checkout-step-1').classList.toggle('hidden', step !== 1);
+      document.getElementById('checkout-step-2').classList.toggle('hidden', step !== 2);
+
+      document.getElementById('checkout-step1-tab').className =
+        step === 1 ? 'py-2 rounded-xl btn-orchid' : 'py-2 rounded-xl opacity-70';
+      document.getElementById('checkout-step2-tab').className =
+        step === 2 ? 'py-2 rounded-xl btn-orchid' : 'py-2 rounded-xl opacity-70';
+
+      const btn = document.getElementById('checkout-primary-btn');
+      btn.innerHTML =
+        step === 1
+          ? '<span>Proceed to Delivery Address</span><i data-lucide="arrow-right" class="w-4 h-4"></i>'
+          : '<span>Continue to Payment Gateway</span><i data-lucide="shield-check" class="w-4 h-4"></i>';
+
+      if (step === 2) renderSavedAddresses();
+      lucide.createIcons();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-items-list');
+      const { subtotal, discount, payable, tier } = getCartTotals();
+
+      document.getElementById('cart-tier-badge').textContent =
+        tier === 'wholesale' ? 'Wholesale B2B Bag' : 'Retail Jewellery Bag';
+
+      if (state.cart.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center rounded-2xl crystal-panel text-xs opacity-65">Your crystal bag is empty. Add pearl jewellery or raw materials to begin.</div>`;
+      } else {
+        list.innerHTML = state.cart
+          .map((c) => {
+            const p = state.products.find((item) => item.id === c.productId);
+            if (!p) return '';
+            const price = c.tier === 'wholesale' ? p.wholesalePrice : p.retailPrice;
+            return `
+              <div class="p-3.5 rounded-2xl crystal-panel flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold">${p.name}</p>
+                  <p class="text-[11px] text-[#8B628E] font-semibold">₹${price} × ${c.qty} = ₹${(price * c.qty).toLocaleString()}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="updateCartQty('${p.id}', -1)" class="w-7 h-7 rounded-lg btn-crystal-pill font-bold text-xs">-</button>
+                  <span class="w-6 text-center text-xs font-bold">${c.qty}</span>
+                  <button onclick="updateCartQty('${p.id}', 1)" class="w-7 h-7 rounded-lg btn-crystal-pill font-bold text-xs">+</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('cart-subtotal').textContent = `₹${subtotal.toLocaleString()}`;
+      document.getElementById('cart-discount').textContent = `-₹${discount.toLocaleString()}`;
+      document.getElementById('cart-payable').textContent = `₹${payable.toLocaleString()}`;
+    }
+
+    function checkPincodeEta() {
+      const pin = document.getElementById('checkout-pincode').value.trim();
+      const badge = document.getElementById('pincode-eta-badge');
+      if (/^\d{6}$/.test(pin)) {
+        const isMetro = ['5', '6', '4', '1'].includes(pin[0]);
+        badge.textContent = isMetro ? 'Express 2–3 Days • COD Available' : 'Standard 4–5 Days • COD Available';
+      } else {
+        badge.textContent = '';
+      }
+    }
+
+    function renderSavedAddresses() {
+      const container = document.getElementById('saved-addresses-list');
+      container.innerHTML = state.savedAddresses
+        .map(
+          (a) => `
+          <div onclick="selectSavedAddress('${a.id}')" class="p-3 rounded-2xl btn-crystal-pill cursor-pointer flex items-center justify-between gap-2 transition">
+            <div class="text-xs">
+              <p class="font-bold">${a.name} <span class="px-2 py-0.5 rounded-full crystal-panel text-[#8B628E] text-[10px] ml-1">${a.tag}</span></p>
+              <p class="text-[11px] opacity-70">${a.address} - ${a.pincode}</p>
+            </div>
+            <span class="text-[11px] font-bold text-[#8B628E]">Deliver Here</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function selectSavedAddress(id) {
+      const addr = state.savedAddresses.find((a) => a.id === id);
+      if (!addr) return;
+      document.getElementById('buyer-name').value = addr.name;
+      document.getElementById('buyer-phone').value = addr.phone;
+      document.getElementById('buyer-address').value = addr.address;
+      document.getElementById('checkout-pincode').value = addr.pincode;
+      document.getElementById('address-tag').value = addr.tag;
+      checkPincodeEta();
+    }
+
+    function saveCurrentAddress() {
+      const name = document.getElementById('buyer-name').value.trim();
+      const phone = document.getElementById('buyer-phone').value.trim();
+      const address = document.getElementById('buyer-address').value.trim();
+      const pincode = document.getElementById('checkout-pincode').value.trim();
+      const tag = document.getElementById('address-tag').value;
+
+      if (!name || !phone || !address || !/^\d{6}$/.test(pincode)) {
+        showToast('Fill Name, Phone, Address, and 6-digit Pincode first to save.');
+        return;
+      }
+
+      state.savedAddresses.unshift({ id: `addr-${Date.now()}`, name, phone, address, pincode, tag });
+      saveState();
+      renderSavedAddresses();
+      showToast('Delivery address saved!');
+    }
+
+    function handleCheckoutPrimaryBtn() {
+      if (state.cart.length === 0) {
+        showToast('Add at least one item to your bag first.');
+        return;
+      }
+      if (checkoutStep === 1) {
+        setCheckoutStep(2);
+        return;
+      }
+
+      const name = document.getElementById('buyer-name').value.trim();
+      const phone = document.getElementById('buyer-phone').value.trim();
+      const address = document.getElementById('buyer-address').value.trim();
+      const pincode = document.getElementById('checkout-pincode').value.trim();
+
+      if (!name || !phone || !address || !/^\d{6}$/.test(pincode)) {
+        showToast('Enter Full Name, WhatsApp Phone, Address, and 6-digit Pincode.');
+        return;
+      }
+
+      const { payable } = getCartTotals();
+      document.getElementById('pay-modal-amount').textContent = `₹${payable.toLocaleString()}`;
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPayment = method;
+      document.querySelectorAll('.pay-opt').forEach((btn) => {
+        const active = btn.getAttribute('data-pay') === method;
+        btn.className = active
+          ? 'pay-opt p-3 rounded-2xl border-2 border-[#8B628E] crystal-panel text-left'
+          : 'pay-opt p-3 rounded-2xl btn-crystal-pill text-left';
+      });
+    }
+
+    async function confirmOrderPayment() {
+      const btn = document.getElementById('confirm-order-btn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing Stock & Confirming...';
+
+      try {
+        const name = document.getElementById('buyer-name').value.trim();
+        const phone = document.getElementById('buyer-phone').value.trim();
+        const address = document.getElementById('buyer-address').value.trim();
+        const pincode = document.getElementById('checkout-pincode').value.trim();
+        const tag = document.getElementById('address-tag').value;
+        const { payable, tier } = getCartTotals();
+
+        const orderId = `ORD-BC-${Math.floor(1000 + Math.random() * 9000)}`;
+        const txnId = `${selectedPayment === 'COD' ? 'COD' : 'PAY'}-BC-${Math.floor(10000 + Math.random() * 89999)}`;
+        const fullAddress = `${address} - ${pincode} (${tag})`;
+
+        const orderItems = [];
+        for (const c of state.cart) {
+          const prod = state.products.find((p) => p.id === c.productId);
+          if (!prod || prod.stock < c.qty) {
+            showToast(`Sorry! "${prod?.name || 'Item'}" just ran out of live stock.`);
+            return;
+          }
+          prod.stock -= c.qty;
+          const unitPrice = tier === 'wholesale' ? prod.wholesalePrice : prod.retailPrice;
+          orderItems.push({ name: prod.name, qty: c.qty, price: unitPrice });
+
+          await pushRegisterEntry({
+            time: new Date().toLocaleTimeString(),
+            sku: prod.sku,
+            itemName: prod.name,
+            direction: 'OUT',
+            type: tier === 'wholesale' ? 'Wholesale Sale' : 'Retail Sale',
+            qty: c.qty,
+            balanceAfter: prod.stock,
+            ref: orderId
+          });
+
+          if (sb) {
+            const { error: rpcError } = await sb.rpc('deduct_stock_atomic', {
+              p_id: prod.id,
+              p_qty: c.qty
+            });
+            if (rpcError) {
+              await sb.from('products').update({ stock: prod.stock }).eq('id', prod.id);
+            }
+          }
+        }
+
+        const newOrder = {
+          id: orderId,
+          buyerName: name,
+          buyerPhone: phone,
+          addressText: fullAddress,
+          tier,
+          paymentMethod: selectedPayment,
+          paymentStatus: selectedPayment === 'COD' ? 'Pending (COD)' : 'Paid',
+          txnId,
+          status: 'New',
+          items: orderItems,
+          total: payable,
+          createdAt: new Date().toLocaleString()
+        };
+
+        state.orders.unshift(newOrder);
+        state.cart = [];
+        appliedPromo = null;
+        saveState();
+
+        if (sb) {
+          await sb.from('orders').insert({
+            id: newOrder.id,
+            buyer_name: newOrder.buyerName,
+            buyer_phone: newOrder.buyerPhone,
+            address_text: newOrder.addressText,
+            tier: newOrder.tier,
+            payment_method: newOrder.paymentMethod,
+            payment_status: newOrder.paymentStatus,
+            txn_id: newOrder.txnId,
+            status: newOrder.status,
+            items: newOrder.items,
+            total: newOrder.total
+          });
+        }
+
+        closePaymentModal();
+        toggleCartDrawer(false);
+        updateFloatingCartBadge();
+        renderStorefront();
+        renderWholesale();
+
+        document.getElementById('receipt-order-id').textContent = `${orderId} • ${txnId}`;
+        document.getElementById('receipt-details').innerHTML = `
+          <p><strong>Customer:</strong> ${name} (${phone})</p>
+          <p><strong>Delivery:</strong> ${fullAddress}</p>
+          <p><strong>Payment:</strong> ${selectedPayment} (${newOrder.paymentStatus})</p>
+          <p><strong>Items:</strong> ${orderItems.map((i) => `${i.name} ×${i.qty}`).join(', ')}</p>
+          <p class="text-sm font-extrabold text-[#8B628E] pt-1">Total Paid: ₹${payable.toLocaleString()}</p>
+        `;
+
+        lastReceiptText = `*Bubble Creation Order Confirmed*\nOrder ID: ${orderId}\nName: ${name}\nItems: ${orderItems
+          .map((i) => `${i.name} (x${i.qty})`)
+          .join(', ')}\nPayment: ${selectedPayment}\nTotal: ₹${payable}\nDelivery: ${fullAddress}`;
+
+        document.getElementById('receipt-modal').classList.remove('hidden');
+        lucide.createIcons();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm & Place Order';
+      }
+    }
+
+    function copyWhatsAppBill() {
+      navigator.clipboard?.writeText(lastReceiptText);
+      showToast('WhatsApp order summary copied! Ready to paste.');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    function trackOrder() {
+      const q = document.getElementById('track-input').value.trim().toLowerCase();
+      const box = document.getElementById('track-result');
+      const matches = state.orders.filter(
+        (o) => o.id.toLowerCase().includes(q) || o.buyerPhone.includes(q)
+      );
+
+      if (!q || matches.length === 0) {
+        box.innerHTML = `<p class="text-xs text-rose-500 font-semibold">No matching order found. Try ORD-BC-1001 or your 10-digit phone number.</p>`;
+        return;
+      }
+
+      box.innerHTML = matches
+        .map(
+          (o) => `
+          <div class="p-4 rounded-2xl crystal-panel space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-[#8B628E]">${o.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full crystal-panel font-bold">${o.status}</span>
+            </div>
+            <p class="font-bold">${o.buyerName} • ₹${o.total.toLocaleString()} (${o.paymentMethod} • ${o.paymentStatus})</p>
+            <p class="text-[11px] font-medium opacity-80">
+              Items: ${(o.items || []).map((i) => `${i.name} ×${i.qty}`).join(', ') || 'Jewellery Order'}
+            </p>
+            <p class="opacity-65">${o.addressText}</p>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const errEl = document.getElementById('admin-login-error');
+
+      if (sb) {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      errEl.classList.add('hidden');
+      adminUnlocked = true;
+      renderAdminView();
+    }
+
+    function quickDemoUnlock() {
+      if (isSupabaseConfigured) return;
+      adminUnlocked = true;
+      renderAdminView();
+    }
+
+    async function adminSignOut() {
+      if (sb) await sb.auth.signOut();
+      adminUnlocked = false;
+      renderAdminView();
+    }
+
+    function renderAdminView() {
+      document.getElementById('demo-unlock-wrapper').classList.toggle('hidden', isSupabaseConfigured);
+      document.getElementById('admin-login-gate').classList.toggle('hidden', adminUnlocked);
+      document.getElementById('admin-workspace').classList.toggle('hidden', !adminUnlocked);
+      if (!adminUnlocked) return;
+
+      document.getElementById('erp-mode-badge').textContent = isSupabaseConfigured
+        ? 'Cloud: Supabase Live'
+        : 'Mode: Local Preview';
+
+      renderErpKpis();
+      renderErpInventory();
+      renderErpOrders();
+      renderErpRegister();
+      renderBomList();
+      lucide.createIcons();
+    }
+
+    function switchErpTab(tab) {
+      ['inventory', 'orders', 'register', 'reports', 'bom'].forEach((t) => {
+        document.getElementById(`erp-panel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`erp-tab-${t}`).className =
+          t === tab ? 'px-4 py-2 rounded-xl text-xs font-bold btn-orchid' : 'px-4 py-2 rounded-xl text-xs font-bold btn-crystal-pill';
+      });
+      if (tab === 'reports') renderSalesCharts();
+    }
+
+    function renderErpKpis() {
+      const totalRevenue = state.orders.reduce((sum, o) => sum + o.total, 0);
+      const totalStockUnits = state.products.reduce((sum, p) => sum + p.stock, 0);
+      const lowStockCount = state.products.filter((p) => p.stock <= p.reorderLevel).length;
+      const upiOrders = state.orders.filter((o) => o.paymentMethod === 'UPI').length;
+
+      document.getElementById('erp-kpis').innerHTML = `
+        <div class="crystal-card-3d rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider opacity-60">Total Revenue</p>
+          <p class="text-2xl font-extrabold mt-1">₹${totalRevenue.toLocaleString()}</p>
+          <p class="text-[11px] text-emerald-500 font-semibold mt-1">${state.orders.length} Total Orders</p>
+        </div>
+        <div class="crystal-card-3d rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider opacity-60">Live Inventory</p>
+          <p class="text-2xl font-extrabold mt-1">${totalStockUnits} Units</p>
+          <p class="text-[11px] text-[#8B628E] font-semibold mt-1">${state.products.length} Active SKUs</p>
+        </div>
+        <div class="crystal-card-3d rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider opacity-60">UPI Prepaid Orders</p>
+          <p class="text-2xl font-extrabold text-[#8B628E] mt-1">${upiOrders} Orders</p>
+          <p class="text-[11px] opacity-65 font-semibold mt-1">Instant Settlement</p>
+        </div>
+        <div class="crystal-card-3d rounded-3xl p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider opacity-60">Low Stock Alerts</p>
+          <p class="text-2xl font-extrabold ${lowStockCount > 0 ? 'text-rose-500' : 'text-emerald-500'} mt-1">${lowStockCount} SKUs</p>
+          <p class="text-[11px] opacity-65 font-semibold mt-1">Auto-Reorder Watch</p>
+        </div>
+      `;
+    }
+
+    function renderErpInventory() {
+      const tbody = document.getElementById('erp-inventory-body');
+      tbody.innerHTML = state.products
+        .map(
+          (p) => `
+          <tr class="hover:bg-[#8B628E]/10">
+            <td class="py-3 px-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl crystal-panel flex items-center justify-center overflow-hidden shrink-0">
+                  ${
+                    p.imageUrl
+                      ? `<img src="${p.imageUrl}" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="${p.category === 'raw' ? 'layers' : 'gem'}" class="w-4 h-4 text-[#8B628E]"></i>`
+                  }
+                </div>
+                <div>
+                  <p class="font-bold">${p.name}</p>
+                  <p class="text-[10px] font-semibold text-[#8B628E]">${p.sku}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-2">
+              <span class="px-2.5 py-1 rounded-full crystal-panel font-bold uppercase text-[10px]">
+                ${p.category}
+              </span>
+            </td>
+            <td class="py-3 px-2 font-bold">₹${p.retailPrice}</td>
+            <td class="py-3 px-2 font-bold text-[#8B628E]">₹${p.wholesalePrice} <span class="text-[10px] opacity-60">(MOQ ${p.moq})</span></td>
+            <td class="py-3 px-2">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="quickAdjustStock('${p.id}', -1)" class="px-2 py-1 rounded-lg btn-crystal-pill font-bold">-1</button>
+                <span class="px-2 font-extrabold ${p.stock <= p.reorderLevel ? 'text-rose-500' : 'text-emerald-500'}">${p.stock}</span>
+                <button onclick="quickAdjustStock('${p.id}', 5)" class="px-2 py-1 rounded-lg btn-crystal-pill font-bold text-[#8B628E]">+5</button>
+              </div>
+            </td>
+            <td class="py-3 px-2 text-right space-x-1.5">
+              <button onclick="openProductModal('${p.id}')" class="btn-crystal-pill px-3 py-1.5 rounded-xl font-bold text-[11px]">Edit</button>
+              <button onclick="deleteSku('${p.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-[11px]">Delete</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function quickAdjustStock(id, delta) {
+      const prod = state.products.find((p) => p.id === id);
+      if (!prod || prod.stock + delta < 0) return;
+      prod.stock += delta;
+
+      await pushRegisterEntry({
+        time: new Date().toLocaleTimeString(),
+        sku: prod.sku,
+        itemName: prod.name,
+        direction: delta > 0 ? 'IN' : 'OUT',
+        type: delta > 0 ? 'Quick Restock' : 'Manual Adjustment',
+        qty: Math.abs(delta),
+        balanceAfter: prod.stock,
+        ref: 'ADMIN-ADJ'
+      });
+
+      if (sb) {
+        await sb.from('products').update({ stock: prod.stock }).eq('id', prod.id);
+      }
+
+      saveState();
+      renderAdminView();
+      renderStorefront();
+      renderWholesale();
+    }
+
+    async function deleteSku(id) {
+      if (!confirm('Delete this SKU from Bubble Creation?')) return;
+      state.products = state.products.filter((p) => p.id !== id);
+      saveState();
+
+      if (sb) {
+        await sb.from('products').delete().eq('id', id);
+      }
+
+      renderAdminView();
+      renderStorefront();
+      renderWholesale();
+      showToast('SKU deleted.');
+    }
+
+    function handleMobilePhotoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const origKb = Math.round(file.size / 1024);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 800;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          pendingUploadDataUrl = canvas.toDataURL('image/webp', 0.8);
+          canvas.toBlob(
+            (blob) => {
+              pendingUploadBlob = blob;
+              const newKb = blob ? Math.round(blob.size / 1024) : Math.round((pendingUploadDataUrl.length * 3) / 4 / 1024);
+              document.getElementById('prod-photo-preview').innerHTML = `<img src="${pendingUploadDataUrl}" class="w-full h-full object-cover" />`;
+              document.getElementById('photo-compress-status').textContent = `Ready: ${origKb} KB → ${newKb} KB WebP`;
+            },
+            'image/webp',
+            0.8
+          );
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openProductModal(id = '') {
+      const prod = id ? state.products.find((p) => p.id === id) : null;
+      document.getElementById('product-modal-title').textContent = prod ? 'Edit SKU' : 'Create New SKU';
+      document.getElementById('prod-id').value = prod?.id || '';
+      document.getElementById('prod-sku').value = prod?.sku || `BC-SKU-${Math.floor(400 + Math.random() * 500)}`;
+      document.getElementById('prod-category').value = prod?.category || 'jewellery';
+      document.getElementById('prod-name').value = prod?.name || '';
+      document.getElementById('prod-retail').value = prod?.retailPrice || '';
+      document.getElementById('prod-wholesale').value = prod?.wholesalePrice || '';
+      document.getElementById('prod-moq').value = prod?.moq || 5;
+      document.getElementById('prod-stock').value = prod?.stock ?? 10;
+      document.getElementById('prod-reorder').value = prod?.reorderLevel ?? 5;
+      document.getElementById('prod-unit').value = prod?.unit || 'piece';
+      document.getElementById('prod-desc').value = prod?.description || '';
+
+      pendingUploadDataUrl = prod?.imageUrl || '';
+      pendingUploadBlob = null;
+      document.getElementById('prod-photo-preview').innerHTML = pendingUploadDataUrl
+        ? `<img src="${pendingUploadDataUrl}" class="w-full h-full object-cover" />`
+        : `<i data-lucide="camera" class="w-6 h-6 text-[#8B628E]"></i>`;
+      document.getElementById('photo-compress-status').textContent = 'Auto-compresses phone photos to ~90 KB WebP';
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    async function saveProductForm(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('save-sku-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving SKU...';
+
+      try {
+        const existingId = document.getElementById('prod-id').value;
+        const skuCode = document.getElementById('prod-sku').value.trim().toUpperCase();
+        let finalImageUrl = pendingUploadDataUrl;
+
+        if (sb && pendingUploadBlob) {
+          const filePath = `${skuCode.toLowerCase()}-${Date.now()}.webp`;
+          const { error: upErr } = await sb.storage
+            .from('product-images')
+            .upload(filePath, pendingUploadBlob, { contentType: 'image/webp', upsert: true });
+
+          if (!upErr) {
+            const { data: pubData } = sb.storage.from('product-images').getPublicUrl(filePath);
+            if (pubData?.publicUrl) finalImageUrl = pubData.publicUrl;
+          }
+        }
+
+        const record = {
+          id: existingId || generateUuid(),
+          sku: skuCode,
+          category: document.getElementById('prod-category').value,
+          name: document.getElementById('prod-name').value.trim(),
+          retailPrice: Number(document.getElementById('prod-retail').value),
+          wholesalePrice: Number(document.getElementById('prod-wholesale').value),
+          moq: Number(document.getElementById('prod-moq').value),
+          stock: Number(document.getElementById('prod-stock').value),
+          reorderLevel: Number(document.getElementById('prod-reorder').value),
+          unit: document.getElementById('prod-unit').value.trim() || 'piece',
+          description: document.getElementById('prod-desc').value.trim(),
+          imageUrl: finalImageUrl
+        };
+
+        if (existingId) {
+          const idx = state.products.findIndex((p) => p.id === existingId);
+          if (idx !== -1) {
+            const oldStock = state.products[idx].stock;
+            state.products[idx] = { ...state.products[idx], ...record };
+            if (record.stock !== oldStock) {
+              await pushRegisterEntry({
+                time: new Date().toLocaleTimeString(),
+                sku: record.sku,
+                itemName: record.name,
+                direction: record.stock > oldStock ? 'IN' : 'OUT',
+                type: 'Admin Edit',
+                qty: Math.abs(record.stock - oldStock),
+                balanceAfter: record.stock,
+                ref: 'EDIT'
+              });
+            }
+          }
+        } else {
+          state.products.unshift(record);
+          await pushRegisterEntry({
+            time: new Date().toLocaleTimeString(),
+            sku: record.sku,
+            itemName: record.name,
+            direction: 'IN',
+            type: 'Opening Stock',
+            qty: record.stock,
+            balanceAfter: record.stock,
+            ref: 'CREATE'
+          });
+        }
+
+        if (sb) {
+          await sb.from('products').upsert(toDbProduct(record));
+        }
+
+        saveState();
+        closeProductModal();
+        renderAdminView();
+        renderStorefront();
+        renderWholesale();
+        showToast(`${record.name} saved & synced!`);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save SKU to Live Store';
+      }
+    }
+
+    function renderErpOrders() {
+      const tbody = document.getElementById('erp-orders-body');
+      tbody.innerHTML = state.orders
+        .map(
+          (o) => `
+          <tr class="hover:bg-[#8B628E]/10">
+            <td class="py-3 px-2 font-extrabold text-[#8B628E]">${o.id}</td>
+            <td class="py-3 px-2">
+              <p class="font-bold">${o.buyerName} (${o.buyerPhone})</p>
+              <p class="text-[11px] opacity-70">${o.addressText}</p>
+            </td>
+            <td class="py-3 px-2 uppercase font-bold text-[10px]">${o.tier}</td>
+            <td class="py-3 px-2">
+              <span class="px-2 py-0.5 rounded-full font-bold text-[10px] crystal-panel text-[#8B628E]">${o.paymentMethod}</span>
+            </td>
+            <td class="py-3 px-2 font-extrabold">₹${o.total.toLocaleString()}</td>
+            <td class="py-3 px-2">
+              <select onchange="updateErpOrderStatus('${o.id}', this.value)" class="crystal-input px-2.5 py-1 rounded-xl font-bold text-[11px]">
+                ${['New', 'Packed', 'Shipped', 'Delivered']
+                  .map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`)
+                  .join('')}
+              </select>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function updateErpOrderStatus(orderId, status) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (order) {
+        order.status = status;
+        saveState();
+        if (sb) {
+          await sb.from('orders').update({ status }).eq('id', orderId);
+        }
+        showToast(`Order ${orderId} marked as ${status}`);
+      }
+    }
+
+    function renderErpRegister() {
+      document.getElementById('erp-register-body').innerHTML = state.register
+        .map(
+          (r) => `
+          <tr>
+            <td class="py-2.5 px-2 opacity-65">${r.time}</td>
+            <td class="py-2.5 px-2 font-bold">${r.sku} — ${r.itemName}</td>
+            <td class="py-2.5 px-2">${r.type}</td>
+            <td class="py-2.5 px-2 font-extrabold ${r.direction === 'IN' ? 'text-emerald-500' : 'text-rose-500'}">
+              ${r.direction === 'IN' ? '+' : '-'}${r.qty}
+            </td>
+            <td class="py-2.5 px-2 font-bold">${r.balanceAfter}</td>
+            <td class="py-2.5 px-2 text-[11px] text-[#8B628E] font-semibold">${r.ref}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function csvEscape(val) {
+      return `"${String(val ?? '').replace(/"/g, '""')}"`;
+    }
+
+    function exportRegisterCsv() {
+      const rows = [['Time', 'SKU', 'Item', 'Direction', 'Type', 'Qty', 'Balance', 'Ref']];
+      state.register.forEach((r) =>
+        rows.push([r.time, r.sku, r.itemName, r.direction, r.type, r.qty, r.balanceAfter, r.ref])
+      );
+      const csv = rows.map((r) => r.map(csvEscape).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bubble-creation-stock-register.csv';
+      a.click();
+    }
+
+    function renderSalesCharts() {
+      const isNight = document.documentElement.getAttribute('data-theme') === 'night';
+      const tickColor = isNight ? '#E6DFF0' : '#201C24';
+      const borderColor = isNight ? '#110E16' : '#FAF8FC';
+
+      const methods = ['UPI', 'COD', 'Card', 'NetBanking'];
+      const counts = methods.map((m) => state.orders.filter((o) => o.paymentMethod === m).length);
+      const totals = methods.map((m) =>
+        state.orders.filter((o) => o.paymentMethod === m).reduce((s, o) => s + o.total, 0)
+      );
+
+      document.getElementById('payment-split-cards').innerHTML = methods
+        .map(
+          (m, idx) => `
+          <div class="crystal-card-3d rounded-2xl p-4">
+            <p class="text-[11px] font-bold uppercase text-[#8B628E]">${m} Orders</p>
+            <p class="text-xl font-extrabold mt-1">${counts[idx]} <span class="text-xs font-semibold opacity-60">(₹${totals[idx].toLocaleString()})</span></p>
+          </div>
+        `
+        )
+        .join('');
+
+      if (paymentChartInstance) paymentChartInstance.destroy();
+      paymentChartInstance = new Chart(document.getElementById('chart-payments'), {
+        type: 'doughnut',
+        data: {
+          labels: methods,
+          datasets: [
+            {
+              data: totals,
+              backgroundColor: ['#8B628E', '#E3C3AD', '#B79EC7', '#5E5470'],
+              borderColor,
+              borderWidth: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor } } }
+        }
+      });
+
+      const retailRev = state.orders.filter((o) => o.tier === 'retail').reduce((s, o) => s + o.total, 0);
+      const wholesaleRev = state.orders.filter((o) => o.tier === 'wholesale').reduce((s, o) => s + o.total, 0);
+
+      if (channelChartInstance) channelChartInstance.destroy();
+      channelChartInstance = new Chart(document.getElementById('chart-channels'), {
+        type: 'bar',
+        data: {
+          labels: ['Retail Storefront', 'Wholesale Raw Hub'],
+          datasets: [
+            {
+              label: 'Revenue (₹)',
+              data: [retailRev, wholesaleRev],
+              backgroundColor: ['#8B628E', '#D8B79E'],
+              borderRadius: 12
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor } } },
+          scales: {
+            x: { ticks: { color: tickColor } },
+            y: { ticks: { color: tickColor } }
+          }
+        }
+      });
+    }
+
+    function renderBomList() {
+      document.getElementById('bom-list').innerHTML = BOM_RECIPES.map(
+        (b) => `
+        <div class="p-4 rounded-2xl crystal-panel flex flex-col justify-between gap-3">
+          <div>
+            <p class="text-xs font-extrabold text-[#8B628E]">Output: ${b.outputName}</p>
+            <p class="text-[11px] opacity-70 mt-1">Uses: ${b.inputs.map((i) => `${i.qty}× ${i.name}`).join(' + ')}</p>
+          </div>
+          <button onclick="craftBomUnit('${b.id}')" class="btn-orchid py-2 px-4 rounded-xl text-xs font-bold self-start">
+            Craft +1 Finished Unit
+          </button>
+        </div>
+      `
+      ).join('');
+    }
+
+    async function craftBomUnit(bomId) {
+      const recipe = BOM_RECIPES.find((b) => b.id === bomId);
+      if (!recipe) return;
+
+      for (const inp of recipe.inputs) {
+        const rawProd = state.products.find((p) => p.sku === inp.sku);
+        if (!rawProd || rawProd.stock < inp.qty) {
+          showToast(`Insufficient raw material: ${inp.name}`);
+          return;
+        }
+      }
+
+      for (const inp of recipe.inputs) {
+        const rawProd = state.products.find((p) => p.sku === inp.sku);
+        rawProd.stock -= inp.qty;
+        await pushRegisterEntry({
+          time: new Date().toLocaleTimeString(),
+          sku: rawProd.sku,
+          itemName: rawProd.name,
+          direction: 'OUT',
+          type: 'BOM Consumption',
+          qty: inp.qty,
+          balanceAfter: rawProd.stock,
+          ref: 'BOM-CRAFT'
+        });
+        if (sb) await sb.from('products').update({ stock: rawProd.stock }).eq('id', rawProd.id);
+      }
+
+      const outProd = state.products.find((p) => p.sku === recipe.outputSku);
+      if (outProd) {
+        outProd.stock += 1;
+        await pushRegisterEntry({
+          time: new Date().toLocaleTimeString(),
+          sku: outProd.sku,
+          itemName: outProd.name,
+          direction: 'IN',
+          type: 'BOM Finished Goods',
+          qty: 1,
+          balanceAfter: outProd.stock,
+          ref: 'BOM-CRAFT'
+        });
+        if (sb) await sb.from('products').update({ stock: outProd.stock }).eq('id', outProd.id);
+      }
+
+      saveState();
+      renderAdminView();
+      renderStorefront();
+      renderWholesale();
+      showToast(`Crafted +1 ${recipe.outputName}`);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      updateFloatingCartBadge();
+      renderStorefront();
+      renderWholesale();
+      if (adminUnlocked) renderAdminView();
+      showToast('Sample catalog & orders reset.');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme(getSavedTheme());
+      if (isSupabaseConfigured) {
+        document.getElementById('cloud-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        document.getElementById('cloud-status-label').textContent = 'Supabase Live';
+      }
+      renderStorefront();
+      renderWholesale();
+      updateFloatingCartBadge();
+      lucide.createIcons();
+      await syncFromSupabase();
+    });
+  </script>
+</body>
+</html>
