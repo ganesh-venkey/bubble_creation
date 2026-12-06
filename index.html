@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
+  <style>
     :root {
       --silk-canvas: #FAF8FC;
       --lavender-mist: #EFEAF7;
@@ -108,7 +108,6 @@
       background: var(--hero-raw-grad);
     }
 
-    /* GPU-Accelerated Static Ambient Backdrop (Zero Scroll Repaint) */
     .crystal-backdrop {
       position: fixed;
       inset: 0;
@@ -133,7 +132,6 @@
     .orb-a { background: radial-gradient(circle, var(--orb-a) 0%, transparent 70%); }
     .orb-b { background: radial-gradient(circle, var(--orb-b) 0%, transparent 70%); }
 
-    /* Lightweight Frosted Panels (Fast 60fps Mobile Scroll) */
     .crystal-panel {
       background: linear-gradient(145deg, var(--glass-top) 0%, var(--glass-mid) 55%, var(--glass-bot) 100%);
       border: 1px solid var(--glass-border);
@@ -142,7 +140,6 @@
         inset 0 1px 0 var(--glass-border);
     }
 
-    /* Backdrop blur reserved only for sticky/overlay chrome */
     .crystal-header {
       background: var(--header-bg);
       backdrop-filter: blur(12px) saturate(140%);
@@ -152,7 +149,6 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* High-FPS 3D Crystal Card */
     .crystal-card-3d {
       position: relative;
       background: linear-gradient(155deg, var(--card-top) 0%, var(--card-mid) 55%, var(--card-bot) 100%);
@@ -172,7 +168,6 @@
       }
     }
 
-    /* Colorless Transparent Liquid Crystal Floating Cart Button */
     .transparent-crystal-cart {
       background: var(--cart-bg);
       backdrop-filter: blur(14px) saturate(150%);
@@ -231,7 +226,6 @@
       background: var(--input-focus);
     }
 
-    /* Native Lazy Image Rendering */
     img {
       content-visibility: auto;
     }
@@ -240,17 +234,14 @@
     ::-webkit-scrollbar-track { background: var(--silk-canvas); }
     ::-webkit-scrollbar-thumb { background: rgba(139, 98, 142, 0.4); border-radius: 999px; }
   </style>
-  
 </head>
 <body>
-  <!-- Ambient Liquid Crystal Background -->
   <div class="crystal-backdrop" aria-hidden="true">
     <div class="orb-float orb-a w-96 h-96 top-[-60px] left-[-60px]"></div>
-    <div class="orb-float orb-b w-[28rem] h-[28rem] top-[15%] right-[-80px]" style="animation-delay: -5s;"></div>
-    <div class="orb-float orb-a w-80 h-80 bottom-[8%] left-[18%]" style="animation-delay: -9s;"></div>
+    <div class="orb-float orb-b w-[28rem] h-[28rem] top-[15%] right-[-80px]"></div>
+    <div class="orb-float orb-a w-80 h-80 bottom-[8%] left-[18%]"></div>
   </div>
 
-  <!-- Inline Crystal Toast Banner -->
   <div id="crystal-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden max-w-md w-[92%]">
     <div class="crystal-panel rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-xl">
       <p id="crystal-toast-text" class="text-xs font-bold"></p>
@@ -260,7 +251,6 @@
     </div>
   </div>
 
-  <!-- Dismissible Promo Board -->
   <div id="promo-board" class="promo-strip backdrop-blur-xl text-xs sm:text-sm py-2 px-4">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 mx-auto text-center font-medium">
@@ -273,7 +263,6 @@
     </div>
   </div>
 
-    <!-- Minimalist Single-Line Responsive Crystal Brand Header -->
   <header class="crystal-header sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
       <div onclick="navigateTo('storefront')" class="cursor-pointer flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 group">
@@ -291,8 +280,8 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="theme-toggle-btn" onclick="toggleColorMode()" aria-label="Toggle light or night mode" class="btn-crystal-pill p-2 sm:p-2.5 rounded-xl sm:rounded-2xl flex items-center justify-center">
-          <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-[#8B628E]"></i>
+        <button id="top-search-btn" onclick="toggleTopSearch()" aria-label="Search products" class="btn-crystal-pill p-2 sm:p-2.5 rounded-xl sm:rounded-2xl flex items-center justify-center">
+          <i data-lucide="search" class="w-4 h-4 text-[#8B628E]"></i>
         </button>
         <button onclick="toggleMenuDrawer(true)" class="btn-crystal-pill px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl flex items-center gap-1.5 sm:gap-2.5 font-semibold text-xs sm:text-sm">
           <i data-lucide="menu" class="w-4 h-4 text-[#8B628E]"></i>
@@ -300,9 +289,24 @@
         </button>
       </div>
     </div>
+
+    <div id="top-search-bar" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-3">
+      <div class="relative flex items-center gap-2">
+        <i data-lucide="search" class="w-4 h-4 text-[#8B628E] absolute left-3.5 pointer-events-none"></i>
+        <input
+          id="top-search-input"
+          oninput="handleTopSearchInput(this.value)"
+          type="text"
+          placeholder="Search pearl haram, jhumka, raw pearls, SKU..."
+          class="crystal-input w-full pl-10 pr-9 py-2 rounded-xl text-xs sm:text-sm font-medium"
+        />
+        <button onclick="clearTopSearch()" aria-label="Clear search" class="p-1.5 rounded-lg opacity-70 hover:opacity-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <!-- Slide-Over Crystal Navigation Menu Drawer -->
   <div id="menu-drawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleMenuDrawer(false)" class="absolute inset-0 bg-black/35 backdrop-blur-sm"></div>
     <aside class="relative ml-auto w-full max-w-xs h-full crystal-panel p-6 flex flex-col justify-between overflow-y-auto">
@@ -338,6 +342,10 @@
 
         <div class="mt-6 pt-5 border-t border-[#8B628E]/20 space-y-3">
           <p class="text-[11px] uppercase tracking-widest opacity-60 font-bold">Store Controls</p>
+          <button id="theme-toggle-btn" onclick="toggleColorMode()" aria-label="Toggle light or night mode" class="w-full p-3 rounded-xl btn-crystal-pill text-xs font-semibold text-left flex items-center justify-between">
+            <span>Light / Night Mode</span>
+            <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-[#8B628E]"></i>
+          </button>
           <button onclick="togglePromoBoard(true); toggleMenuDrawer(false)" class="w-full p-3 rounded-xl btn-crystal-pill text-xs font-semibold text-left flex items-center justify-between">
             <span>Show Top Announcement Board</span>
             <i data-lucide="megaphone" class="w-4 h-4 text-[#8B628E]"></i>
@@ -356,10 +364,7 @@
     </aside>
   </div>
 
-  <!-- MAIN CONTENT AREA -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 pb-28">
-
-    <!-- ==================== VIEW 1: RETAIL STOREFRONT ==================== -->
     <section id="view-storefront" class="space-y-9">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="crystal-card-3d rounded-3xl p-7 sm:p-8 flex flex-col justify-between min-h-[260px]">
@@ -409,7 +414,6 @@
         </div>
       </div>
 
-      <!-- Retail Showcase Filter & Search Bar -->
       <div id="retail-showcase" class="crystal-panel rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="setRetailFilter('all')" id="filter-all" class="px-4 py-2 rounded-xl text-xs font-bold transition btn-orchid">
@@ -429,11 +433,9 @@
         </div>
       </div>
 
-      <!-- Retail Products Grid -->
       <div id="retail-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- ==================== VIEW 2: DEDICATED RAW MATERIAL WHOLESALE PAGE ==================== -->
     <section id="view-wholesale" class="hidden space-y-7">
       <div class="crystal-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div>
@@ -454,7 +456,6 @@
       <div id="wholesale-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- ==================== VIEW 3: LIVE ORDER TRACKING ==================== -->
     <section id="view-track" class="hidden max-w-2xl mx-auto space-y-6">
       <div class="crystal-panel rounded-3xl p-6 sm:p-8 space-y-5">
         <div>
@@ -472,7 +473,6 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: 3D ADMIN ERP ==================== -->
     <section id="view-admin" class="hidden space-y-6">
       <div id="admin-login-gate" class="max-w-md mx-auto crystal-card-3d rounded-3xl p-7 sm:p-8 space-y-5">
         <div class="text-center space-y-2">
@@ -627,7 +627,6 @@
     </section>
   </main>
 
-  <!-- TRANSPARENT LIQUID CRYSTAL FLOATING CART BUTTON -->
   <button
     id="floating-cart-btn"
     onclick="toggleCartDrawer(true)"
@@ -646,7 +645,6 @@
     </div>
   </button>
 
-  <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
   <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/35 backdrop-blur-sm"></div>
     <aside class="relative ml-auto w-full max-w-md h-full crystal-panel p-6 flex flex-col justify-between overflow-y-auto">
@@ -731,7 +729,6 @@
     </aside>
   </div>
 
-  <!-- ==================== PAYMENT GATEWAY MODAL ==================== -->
   <div id="payment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closePaymentModal()" class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
     <div class="relative w-full max-w-md crystal-panel rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl">
@@ -773,7 +770,6 @@
     </div>
   </div>
 
-  <!-- ==================== ORDER RECEIPT & WHATSAPP BILL MODAL ==================== -->
   <div id="receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeReceiptModal()" class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
     <div class="relative w-full max-w-md crystal-panel rounded-3xl p-6 sm:p-7 space-y-4">
@@ -796,7 +792,6 @@
     </div>
   </div>
 
-  <!-- ==================== ADMIN CREATE / EDIT SKU MODAL ==================== -->
   <div id="product-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeProductModal()" class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
     <div class="relative w-full max-w-lg crystal-panel rounded-3xl p-6 sm:p-7 space-y-4 max-h-[92vh] overflow-y-auto">
@@ -887,7 +882,7 @@
 
   <script>
     const SUPABASE_CONFIG = {
-      url: 'https://kghsrsgvdyrxnjwkdshk.supabase.co/rest/v1/',
+      url: 'https://kghsrsgvdyrxnjwkdshk.supabase.co',
       publishableKey: 'sb_publishable_wcwrVWMwoBPo--47bpEwXw_LgJ3rKuF'
     };
 
@@ -931,6 +926,32 @@
     function toggleColorMode() {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(current === 'night' ? 'light' : 'night');
+    }
+
+    function toggleTopSearch() {
+      const bar = document.getElementById('top-search-bar');
+      const isHidden = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden', !isHidden);
+      if (!isHidden) return;
+      const input = document.getElementById('top-search-input');
+      setTimeout(() => input?.focus(), 50);
+    }
+
+    function handleTopSearchInput(value) {
+      const retailInput = document.getElementById('retail-search');
+      if (retailInput) retailInput.value = value;
+      const isWholesaleOpen = !document.getElementById('view-wholesale')?.classList.contains('hidden');
+      if (isWholesaleOpen) {
+        renderWholesale(value);
+      } else {
+        renderStorefront();
+      }
+    }
+
+    function clearTopSearch() {
+      const topInput = document.getElementById('top-search-input');
+      if (topInput) topInput.value = '';
+      handleTopSearchInput('');
     }
 
     function generateUuid() {
@@ -1277,7 +1298,7 @@
 
     function renderProductMedia(p) {
       if (p.imageUrl) {
-        return `<img src="${p.imageUrl}" alt="${p.name}" class="w-full h-48 object-cover rounded-2xl border border-white/25" />`;
+        return `<img src="${p.imageUrl}" alt="${p.name}" loading="lazy" decoding="async" class="w-full h-48 object-cover rounded-2xl border border-white/25" />`;
       }
       const isJewel = p.category !== 'raw';
       return `
@@ -1344,8 +1365,17 @@
       lucide.createIcons();
     }
 
-    function renderWholesale() {
-      const wholesaleProducts = state.products.filter((p) => p.category === 'raw' || p.category === 'both');
+    function renderWholesale(searchQuery = '') {
+      const q = (searchQuery || document.getElementById('top-search-input')?.value || '').trim().toLowerCase();
+      const wholesaleProducts = state.products.filter((p) => {
+        const isEligible = p.category === 'raw' || p.category === 'both';
+        const matchesQ =
+          !q ||
+          p.name.toLowerCase().includes(q) ||
+          (p.description || '').toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q);
+        return isEligible && matchesQ;
+      });
       const grid = document.getElementById('wholesale-grid');
 
       grid.innerHTML = wholesaleProducts
@@ -2343,10 +2373,6 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       applyTheme(getSavedTheme());
-      if (isSupabaseConfigured) {
-        document.getElementById('cloud-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-        document.getElementById('cloud-status-label').textContent = 'Supabase Live';
-      }
       renderStorefront();
       renderWholesale();
       updateFloatingCartBadge();
